@@ -267,3 +267,21 @@ def test_accounting_does_not_hide_truncated_parent_report(target, monkeypatch):
                          'finished': ['test_subject.py::test_missing']})
     with pytest.raises(collector.PytestRunError, match='JUnit parents differ'):
         scan(target, '# controlled child')
+
+
+def test_tests_imported_from_another_file_keep_their_collected_identity(target):
+    (target / 'shared_cases.py').write_text(
+        'import pytest\n'
+        'def test_shared(): assert True\n'
+        'class TestShared:\n'
+        '    @pytest.mark.parametrize("value", ["a::b"])\n'
+        '    def test_member(self, value): assert value\n'
+        '    @pytest.mark.skip(reason="fixture")\n'
+        '    def test_skipped(self): pass\n')
+    tests, _ = scan(target, 'from shared_cases import TestShared, test_shared\nfrom subject import answer\ndef test_own(): assert answer() == 42\n')
+    assert {test.node_id: (test.file, test.status) for test in tests} == {
+        'test_subject.py::test_shared': ('test_subject.py', 'passed'),
+        'test_subject.py::TestShared::test_member[a::b]': ('test_subject.py', 'passed'),
+        'test_subject.py::TestShared::test_skipped': ('test_subject.py', 'skipped'),
+        'test_subject.py::test_own': ('test_subject.py', 'passed'),
+    }
