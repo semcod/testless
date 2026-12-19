@@ -135,6 +135,9 @@ def run_pytest(
         ]
         cmd += test_dirs
         run_env = os.environ.copy()
+        # Options of an outer pytest run, such as xdist's -n, are not part of this
+        # scan: with workers the accounting plugin sees no collected tests.
+        run_env.pop("PYTEST_ADDOPTS", None)
         run_env["COVERAGE_FILE"] = str(cov_db)
         run_env["PYTHONPATH"] = str(run_dir) + os.pathsep + run_env.get("PYTHONPATH", "")
         run_env["TESTLESS_ACCOUNTING_PATH"] = str(accounting_path)
