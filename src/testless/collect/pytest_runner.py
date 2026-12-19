@@ -34,6 +34,9 @@ def pytest_collection_finish(session):
         suffix = item.nodeid.split("::", 1)[1]
         nodeid = Path(os.path.relpath(item.path, Path.cwd())).as_posix() + "::" + suffix
         identities[item.nodeid] = nodeid
+        # JUnit's file attribute names the file that defines a function, which
+        # differs for tests imported from another module. Carry the real ID.
+        item.user_properties.append(("testless_nodeid", nodeid))
         collected.append(nodeid)
 
 def pytest_runtest_logreport(report):
@@ -132,6 +135,9 @@ def run_pytest(
         ]
         cmd += test_dirs
         run_env = os.environ.copy()
+        # Options of an outer pytest run, such as xdist's -n, are not part of this
+        # scan: with workers the accounting plugin sees no collected tests.
+        run_env.pop("PYTEST_ADDOPTS", None)
         run_env["COVERAGE_FILE"] = str(cov_db)
         run_env["PYTHONPATH"] = str(run_dir) + os.pathsep + run_env.get("PYTHONPATH", "")
         run_env["TESTLESS_ACCOUNTING_PATH"] = str(accounting_path)
@@ -225,6 +231,8 @@ def _parse_junit(path: Path, *, accounting: dict | None = None) -> list[TestMeta
             raise ValueError("failed suite outcome despite zero pytest exit")
         tests = []
         for case in cases:
+            identity = next((prop.get("value", "") for prop in case.iterfind("properties/property")
+                             if prop.get("name") == "testless_nodeid"), "") if accounting is not None else ""
             file_path = case.get("file", "")
             name = case.get("name", "")
             if not file_path or not name:
@@ -241,6 +249,9 @@ def _parse_junit(path: Path, *, accounting: dict | None = None) -> list[TestMeta
             prefix = next((m for m in candidates if classname == m or classname.startswith(m + ".")), None)
             class_path = (classname[len(prefix) + 1:] if classname != prefix else "") if prefix is not None else classname
             parts = [file_path] + (class_path.split(".") if class_path else []) + [name]
+            if identity:
+                file_path, *rest = identity.split("::")
+                parts = [file_path, *rest]
             tests.append(TestMeta(
                 node_id="::".join(parts), file=file_path, name="::".join(parts[1:]),
                 duration=float(case.get("time", "0")),

@@ -1,0 +1,74 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-026",
+  "summary": "Accept scans of test modules that import tests from another file",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "regression"
+  },
+  "allowedPaths": [
+    "src/testless/collect/pytest_runner.py",
+    "tests/test_pytest_outcomes.py",
+    "project/ticket-026/**"
+  ],
+  "forbiddenPaths": [
+    ".env",
+    ".github/**",
+    ".governance/**",
+    "pyproject.toml",
+    "uv.lock",
+    "project/ticket-*/user-*.md"
+  ],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "delivery": {
+    "acceptedBaseSha": "37a0644274193845df2db6f57a1c0d4b41243756",
+    "targetBranch": "main",
+    "outcome": "A complete scan is accepted when a module imports tests from another file",
+    "nonGoals": [
+      "No weaker completeness check."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "The accounting plugin writes the collected node id into each JUnit test case; the parser uses it instead of the file that defines the function.",
+      "components": [
+        {
+          "name": "pytest-outcome-collector",
+          "paths": [
+            "src/testless/collect/pytest_runner.py",
+            "tests/test_pytest_outcomes.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "The new test fails without the fix; all 97 tests pass with it."
+      }
+    ]
+  }
+}
