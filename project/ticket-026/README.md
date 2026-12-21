@@ -1,6 +1,7 @@
 # ticket-026: Accept scans of imported tests
 
 - **ID**: ticket-026
+- **Status**: DONE
 - **Owner**: agent:claude
 - **Issue**: https://github.com/semcod/testless/issues/26
 
