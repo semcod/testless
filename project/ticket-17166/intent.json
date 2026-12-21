@@ -1,0 +1,26 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-17166",
+  "summary": "Add deterministic PL/EN typed coverage queries and inert scan/planfiles previews (Closes #28)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-17166/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/testless/ask.py",
+    "src/testless/cli.py",
+    "tests/test_ask.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
