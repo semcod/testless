@@ -15,11 +15,12 @@ from testless.config import load_config
 @click.pass_context
 def main(ctx: click.Context, config: str | None) -> None:
     """testless — analyze test value, coverage, duplication, and generate LLM planfiles."""
-    try:
-        from testless.autoupdate import check_for_updates
-        check_for_updates("testless")
-    except Exception:
-        pass
+    if ctx.invoked_subcommand != "ask":
+        try:
+            from testless.autoupdate import check_for_updates
+            check_for_updates("testless")
+        except Exception:
+            pass
     ctx.ensure_object(dict)
     ctx.obj["config"] = load_config(config)
 
@@ -325,6 +326,72 @@ def doctor(
             print_report(report)
     else:
         print_report(report)
+
+
+# ---------------------------------------------------------------------------
+# pretest ask
+# ---------------------------------------------------------------------------
+
+@main.command()
+@click.argument("query", required=False)
+@click.option("--coverage-json", default=None, help="Path to existing coverage.json artifact.")
+@click.option("--source", "-s", "sources", multiple=True, help="Source or test directory within scope root.")
+@click.option("--target-file", default=None, help="Optional source path filter for test selection.")
+@click.option("--min-overlap", default=None, type=float, help="Minimum duplicate score (0.0-1.0).")
+@click.option("--limit", default=50, type=int, help="Maximum findings returned (1-500).")
+@click.option("--out", default=None, help="Declared output directory for scan/planfiles previews.")
+@click.option("--scope-root", default=None, help="Optional root directory bounding paths.")
+@click.option("--catalog", is_flag=True, default=False, help="Print typed ApiFit operation catalog as JSON.")
+@click.option("--json-output/--text", "as_json", default=True, help="Emit structured JSON output (default).")
+@click.pass_context
+def ask(
+    ctx: click.Context,
+    query: str | None,
+    coverage_json: str | None,
+    sources: tuple[str, ...],
+    target_file: str | None,
+    min_overlap: float | None,
+    limit: int,
+    out: str | None,
+    scope_root: str | None,
+    catalog: bool,
+    as_json: bool,
+) -> None:
+    """Query coverage contexts in PL/EN or emit an inert preview for scan/planfiles."""
+    import json
+
+    from testless.ask import ValidationError, operation_catalog
+    from testless.ask import ask as run_ask
+
+    if catalog:
+        click.echo(json.dumps(operation_catalog(), indent=2, ensure_ascii=False))
+        return
+
+    if not query:
+        click.echo("Error: QUERY argument is required unless --catalog is set.", err=True)
+        ctx.exit(2)
+        return
+
+    try:
+        result = run_ask(
+            query,
+            coverage_json=coverage_json,
+            sources=sources,
+            target_file=target_file,
+            min_overlap=min_overlap,
+            limit=limit,
+            out=out,
+            scope_root=scope_root,
+        )
+    except ValidationError as exc:
+        click.echo(f"Validation error: {exc}", err=True)
+        ctx.exit(2)
+        return
+
+    if as_json:
+        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        click.echo(f"{result['operation']} (readOnly={result['readOnly']}): {result}")
 
 
 if __name__ == "__main__":
