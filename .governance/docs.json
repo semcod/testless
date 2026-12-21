@@ -2,6 +2,6 @@
   "schema": "wellmanifest.docs/adoption/v1",
   "repository": "semcod/testless",
   "standard": "wellmanifest/docs",
-  "source_revision": "ebe7501063ef4f3e63ded610c2d3183010ca636e",
-  "policy_sha256": "f6ba9c011ea1d9260e7fac3a1638a767d5ebc9f7d9b32ed51cc3aea22fe95d8c"
+  "source_revision": "68b1dedf00b88649ad6fff9e309554d5ee5478d2",
+  "policy_sha256": "76cbcea711557c2929bc7c1373bb81d0740128bb154bf22221e47526d2bb4351"
 }

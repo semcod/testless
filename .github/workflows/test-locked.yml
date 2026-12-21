@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: wellmanifest/docs
-          ref: ebe7501063ef4f3e63ded610c2d3183010ca636e # v0.1.1
+          ref: 68b1dedf00b88649ad6fff9e309554d5ee5478d2 # wellmanifest/docs main
           path: .docs-standard
           token: ${{ github.token }}
           persist-credentials: false
@@ -39,7 +39,7 @@ jobs:
           DOCS_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          args=(--root . --standard-revision ebe7501063ef4f3e63ded610c2d3183010ca636e)
+          args=(--root . --standard-revision 68b1dedf00b88649ad6fff9e309554d5ee5478d2)
           if [[ -n "$DOCS_BASE" ]]; then args+=(--base "$DOCS_BASE"); fi
           python .docs-standard/docs/standard/check.py "${args[@]}"
       - run: python -m pip install uv
