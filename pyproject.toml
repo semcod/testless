@@ -44,8 +44,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
-addopts = "-v"
+pythonpath = ["src", "."]
+addopts = "-v -p wellmanifest_governance"
 filterwarnings = [
   "ignore::pytest.PytestCollectionWarning",
 ]
@@ -82,3 +82,8 @@ requires-python = ">=3.12"
 
 [dependency-groups]
 automation = ["goal>=2.2.0"]
+
+[tool.wellmanifest]
+standard = "0.20.180"
+revision = "efcef82f2e32d8347ab738f8706d1364265af3c1"
+gate = "project/governance-check.sh"
