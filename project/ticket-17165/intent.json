@@ -1,0 +1,33 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-17165",
+  "summary": "Retire merged ticket READMEs, add test-locked.yml to governance ownership, and ignore .docs-standard (Refs #32)",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-17165/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".gitignore",
+    ".governance/manifest.json",
+    "project/ticket-003/README.md",
+    "project/ticket-004/README.md",
+    "project/ticket-005/README.md",
+    "project/ticket-010/README.md",
+    "project/ticket-17163/README.md",
+    "project/ticket-17164/README.md",
+    ".github/workflows/test-locked.yml",
+    ".governance/docs.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

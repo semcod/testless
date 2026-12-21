@@ -65,6 +65,7 @@
           ".githooks/**",
           ".github/copilot-instructions.md",
           ".github/workflows/new-project-governance.yml",
+          ".github/workflows/test-locked.yml",
           ".gitignore",
           ".governance/**",
           ".redup/**",

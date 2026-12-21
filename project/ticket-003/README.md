@@ -1,6 +1,6 @@
 # ticket-003: Local CI publication policy
 
-- **Status**: IN_PROGRESS
+- **Status**: DONE
 - **Workflow state**: EDIT
 
 SESSION_EXECUTION_AUTHORIZATION: user requested implementation and publication across Semcod and Subactor.

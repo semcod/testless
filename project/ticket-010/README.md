@@ -1,6 +1,6 @@
 # Ticket 010: Reject incomplete pytest scans
 
-- **Status**: IN_PROGRESS
+- **Status**: DONE
 - **Workflow state**: PUBLICATION
 - **Owner**: agent:codex
 - **Queue request**: PLF-010, parent paxlet-com/willmux:PLF-17161

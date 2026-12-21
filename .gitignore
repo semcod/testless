@@ -248,3 +248,4 @@ __marimo__/
 !/.github/copilot-instructions.md
 !/.github/workflows/new-project-branch-hygiene.yml
 !/.github/workflows/new-project-governance.yml
+.docs-standard/

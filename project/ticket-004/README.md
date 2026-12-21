@@ -1,6 +1,6 @@
 # ticket-004: Remove pfix auto-repair from the project
 
-- **Status**: IN_PROGRESS
+- **Status**: DONE
 - **Workflow state**: EDIT
 
 SESSION_EXECUTION_AUTHORIZATION: on 2026-09-13 the user requested that pfix be
