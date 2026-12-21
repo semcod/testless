@@ -2,7 +2,7 @@
 
 - **ID**: ticket-17163
 - **Owner**: agent:codex
-- **Status**: IN_PROGRESS
+- **Status**: DONE
 - **Workflow state**: PUBLICATION
 
 SESSION_EXECUTION_AUTHORIZATION: continue the existing Testless PLF-17163, incorporating Strategy pilot evidence; no competing parser source ticket. Native Planfile owns the existing ID. This carrier is the native queue allocation projection; no new ID is selected. Independent exact editing admission remains required before implementation.

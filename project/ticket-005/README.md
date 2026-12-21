@@ -1,6 +1,6 @@
 # ticket-005: Fix coverage contexts loading, scan runner, and pytest configuration
 
-- **Status**: IN_PROGRESS
+- **Status**: DONE
 - **Workflow state**: EDIT
 
 SESSION_EXECUTION_AUTHORIZATION: On 2026-09-27 the user requested investigating whether
