@@ -19,7 +19,9 @@
     "project/ticket-005/README.md",
     "project/ticket-010/README.md",
     "project/ticket-17163/README.md",
-    "project/ticket-17164/README.md"
+    "project/ticket-17164/README.md",
+    ".github/workflows/test-locked.yml",
+    ".governance/docs.json"
   ],
   "forbiddenPaths": [
     "project/ticket-*/user-*.md"
