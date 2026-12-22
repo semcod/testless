@@ -1,0 +1,74 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-17168",
+  "summary": "Upgrade locked goal to 2.2.14 in uv.lock (PLF-17178)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-17168/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "uv.lock"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "ec865fff73dc9dd3a84e8d348077928106226bbc",
+    "targetBranch": "main",
+    "outcome": "Upgrade locked goal package in uv.lock from 2.2.1 to 2.2.14 so goal dependencies --catalog .github/internal-dependencies.json --check reports fresh=true (PLF-17178).",
+    "nonGoals": [
+      "Editing pyproject.toml, source code, or unrelated dependencies",
+      "Merging or approving pull requests without independent Validator review"
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Advance only goal to 2.2.14 in uv.lock via uv lock --upgrade-package goal==2.2.14; no code, API, or schema changes.",
+      "components": [
+        {
+          "name": "python-lockfile",
+          "paths": [
+            "uv.lock"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket-17168 merge commit on main to restore ec865fff73dc9dd3a84e8d348077928106226bbc."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "goal dependencies --catalog .github/internal-dependencies.json --check",
+          "./project/governance-check.sh",
+          "PYTHONPATH=src:. python -m pytest -q"
+        ],
+        "evidence": "project/ticket-17168/README.md"
+      }
+    ]
+  }
+}
