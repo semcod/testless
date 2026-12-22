@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-17167",
+  "summary": "Refresh compatible minor/patch uv.lock dependencies (PLF-17177)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-17167/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "uv.lock"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "de88293483adbf9e9bbebec7ce211d293faa13b9",
+    "targetBranch": "main",
+    "outcome": "Refresh compatible minor/patch locked packages in uv.lock (aiohappyeyeballs 2.7.1, aiohttp 3.14.5, anyio 4.16.0, certifi 2026.11.20, charset-normalizer 3.5.3, click 8.5.1, coverage 7.18.0, pytest 9.2.0, yarl 1.25.1) without major bumps (PLF-17177).",
+    "nonGoals": [
+      "Editing pyproject.toml, source code, or major version bumps (anthropic 0.x->2.x)",
+      "Merging or approving pull requests without independent Validator review"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Advance compatible non-major dependency pins in uv.lock only; no code, API, or schema changes.",
+      "components": [
+        {
+          "name": "python-lockfile",
+          "paths": [
+            "uv.lock"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket-17167 merge commit on main to restore de88293483adbf9e9bbebec7ce211d293faa13b9."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh",
+          "PYTHONPATH=src:. python -m pytest -q"
+        ],
+        "evidence": "project/ticket-17167/README.md"
+      }
+    ]
+  }
+}
