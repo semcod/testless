@@ -1,0 +1,78 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-17169",
+  "summary": "Add errors catalog and enable Planfile enqueue_on_done (PLF-17179)",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-17169/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".planfile/integrations.oql.planfile.yaml",
+    "errors/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "b69f40e9cb2458c879f2d3a110a020b31bf56dd1",
+    "targetBranch": "main",
+    "outcome": "Resolve GOV-LOGS-MISSING by adding errors/README.md plus error runbooks SEMCOD-TL-001..003 in git; gitignored .planfile/integrations.oql.planfile.yaml (GOV-PLANFILE-SYNC-002) is updated operationally on the primary checkout (PLF-17179).",
+    "nonGoals": [
+      "Force-adding gitignored .planfile/ files, editing source code, CLI entrypoints, or lockfiles",
+      "Merging or approving pull requests without independent Validator review"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 4,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Commit the consumer error catalog under errors/ to satisfy wellmanifest/logs, while keeping gitignored .planfile/integrations.oql.planfile.yaml as operational local configuration on primary.",
+      "components": [
+        {
+          "name": "error-catalog",
+          "paths": [
+            "errors/README.md",
+            "errors/SEMCOD-TL-001.md",
+            "errors/SEMCOD-TL-002.md",
+            "errors/SEMCOD-TL-003.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket-17169 merge commit on main to restore b69f40e9cb2458c879f2d3a110a020b31bf56dd1."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman check",
+          "./project/governance-check.sh",
+          "PYTHONPATH=src:. python -m pytest -q"
+        ],
+        "evidence": "project/ticket-17169/README.md"
+      }
+    ]
+  }
+}
