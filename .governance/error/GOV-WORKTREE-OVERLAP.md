@@ -32,6 +32,8 @@ pierwszej adopcji (`delivery.standardAdoption.fromRevision: null`, opublikowany
 lock). Każda modyfikacja bajtu na głównym checkoucie, plik obcy, plik w indeksie,
 symlink, przesunięty `HEAD` lub brak opublikowanego locka nadal fail-closed zwraca `001`.
 
+Gdy zachowane kanoniczne worktree powiązane po squash-merge ma czyste drzewo robocze i indeks (bez zmian roboczych, untracked ani flag `assume-unchanged`), zwolniony kanoniczny lease (`phase: released`, `publicationFrozen: false`), nieanulowany zweryfikowany receipt `merged` zgodny z dokładnym `HEAD` gałęzi i targetem oraz identyczne bajty/tryby w ramach `allowedPaths`, `contested_paths` zdejmuje te ścieżki wyłącznie do odczytu bez usuwania ani mutacji zachowanego checkoutu. Zmiany robocze, nowe commity poza `headSha` receiptu, niezwolnione/niezgodne lease'y, anulowane/rozbieżne receipty, rozbieżny target, ścieżki poza `allowedPaths`, niekanoniczne worktree oraz symlinki nadal fail-closed zwracają `001`.
+
 `002` — dwa `IN_PROGRESS` intent.json w różnych worktree deklarują nachodzące
 `allowedPaths` i żadne nie wymienia drugiego w `conflictsWith`.
 `003` — audyt nie dał się bezpiecznie dokończyć.
