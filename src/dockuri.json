@@ -1,0 +1,151 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "semcod-testless",
+  "version": "1.0.0",
+  "repository": "https://github.com/semcod/testless",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "read_testless_operation_catalog",
+      "uri": "proc://semcod-testless/read-operation-catalog/v1",
+      "description": "Return the typed ApiFit-compatible operation catalog for testless.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/testless/ask.py:operation_catalog",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "id": "match_testless_intent",
+      "uri": "proc://semcod-testless/match-intent/v1",
+      "description": "Resolve a bounded PL/EN query string to exactly one read-only OperationSpec.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/testless/ask.py:match_intent",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "load_testless_config",
+      "uri": "proc://semcod-testless/load-config/v1",
+      "description": "Load Testless YAML configuration from an explicit path or default locations.",
+      "effects": [
+        "read"
+      ],
+      "runtimeRef": "src/testless/config.py:load_config",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "find_testless_dead_tests",
+      "uri": "proc://semcod-testless/find-dead-tests/v1",
+      "description": "Identify tests whose unique coverage falls below min_unique_lines.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/testless/analyze/dead_tests.py:find_dead_tests",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tests",
+          "cov_map"
+        ],
+        "properties": {
+          "tests": {
+            "type": "array"
+          },
+          "cov_map": {
+            "type": "object"
+          },
+          "min_unique_lines": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "find_testless_duplicate_tests",
+      "uri": "proc://semcod-testless/find-duplicate-tests/v1",
+      "description": "Identify likely duplicate test pairs using coverage overlap, AST similarity, and fixtures.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/testless/analyze/duplicate_tests.py:find_duplicates",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tests",
+          "cov_map",
+          "fixture_index"
+        ],
+        "properties": {
+          "tests": {
+            "type": "array"
+          },
+          "cov_map": {
+            "type": "object"
+          },
+          "fixture_index": {
+            "type": "object"
+          },
+          "min_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "render_testless_smoke_test",
+      "uri": "proc://semcod-testless/render-smoke-test/v1",
+      "description": "Render a pytest smoke test template string for a discovered EndpointInfo.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/testless/suggest/smoke.py:render_smoke_test",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "endpoint"
+        ],
+        "properties": {
+          "endpoint": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}
