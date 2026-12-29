@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -59,6 +61,86 @@ def _resolve_runtime_ref(runtime_ref: str) -> Callable[..., Any]:
         msg = f"runtimeRef target is not callable: {runtime_ref}"
         raise TypeError(msg)
     return cast(Callable[..., Any], fn)
+
+
+def _matches_type(value: Any, expected: str) -> bool:
+    if expected == "null":
+        return value is None
+    if expected == "boolean":
+        return isinstance(value, bool)
+    if expected == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if expected == "string":
+        return isinstance(value, str)
+    if expected == "array":
+        return isinstance(value, list)
+    if expected == "object":
+        return isinstance(value, dict)
+    msg = f"Unsupported schema type: {expected!r}"
+    raise AssertionError(msg)
+
+
+def _validate_subset(instance: Any, schema: dict[str, Any], path: str = "$") -> None:
+    if "const" in schema:
+        expected = schema["const"]
+        if type(instance) is not type(expected) or instance != expected:
+            raise ValueError(f"{path}: expected const {expected!r}, got {instance!r}")
+    if "enum" in schema and not any(
+        type(instance) is type(opt) and instance == opt for opt in schema["enum"]
+    ):
+        raise ValueError(f"{path}: {instance!r} not in enum {schema['enum']!r}")
+    if "type" in schema:
+        types = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
+        if not any(_matches_type(instance, t) for t in types):
+            raise ValueError(f"{path}: expected type {types!r}, got {type(instance).__name__}")
+    if isinstance(instance, str):
+        if "minLength" in schema and len(instance) < schema["minLength"]:
+            raise ValueError(f"{path}: length {len(instance)} < minLength {schema['minLength']}")
+        if "pattern" in schema and re.search(schema["pattern"], instance) is None:
+            raise ValueError(f"{path}: {instance!r} does not match pattern {schema['pattern']!r}")
+    if isinstance(instance, (int, float)) and not isinstance(instance, bool):
+        if "minimum" in schema and instance < schema["minimum"]:
+            raise ValueError(f"{path}: {instance} < minimum {schema['minimum']}")
+        if "maximum" in schema and instance > schema["maximum"]:
+            raise ValueError(f"{path}: {instance} > maximum {schema['maximum']}")
+    if isinstance(instance, list):
+        if "minItems" in schema and len(instance) < schema["minItems"]:
+            raise ValueError(f"{path}: length {len(instance)} < minItems {schema['minItems']}")
+        if "items" in schema:
+            for idx, item in enumerate(instance):
+                _validate_subset(item, schema["items"], f"{path}[{idx}]")
+    if isinstance(instance, dict):
+        for req in schema.get("required", []):
+            if req not in instance:
+                raise ValueError(f"{path}: missing required key {req!r}")
+        props = schema.get("properties", {})
+        if schema.get("additionalProperties") is False:
+            extra = set(instance) - set(props)
+            if extra:
+                raise ValueError(f"{path}: unexpected additional properties {sorted(extra)!r}")
+        for key, sub_schema in props.items():
+            if key in instance:
+                _validate_subset(instance[key], sub_schema, f"{path}.{key}")
+
+
+def _validate_schema(instance: Any, schema: dict[str, Any]) -> None:
+    try:
+        from jsonschema import Draft202012Validator
+    except ModuleNotFoundError:
+        _validate_subset(instance, schema)
+        return
+    Draft202012Validator.check_schema(schema)
+    Draft202012Validator(schema).validate(instance)
+
+
+def _validation_error_types() -> tuple[type[Exception], ...]:
+    try:
+        from jsonschema import ValidationError
+    except ModuleNotFoundError:
+        return (ValueError,)
+    return (ValueError, ValidationError)
 
 
 class TestDockuriManifest(unittest.TestCase):
@@ -169,3 +251,92 @@ class TestDockuriManifest(unittest.TestCase):
         rendered = render_smoke(ep)
         self.assertIn("def test_health_success(client):", rendered)
         self.assertIn('"/health"', rendered)
+
+    def test_all_six_output_schemas_are_closed_and_validate_live_outputs(self) -> None:
+        if str(SRC_DIR) not in sys.path:
+            sys.path.insert(0, str(SRC_DIR))
+
+        manifest = _load_manifest()
+        by_id = {str(op["id"]): op for op in manifest["operations"]}
+        self.assertEqual(set(by_id), EXPECTED_OPERATION_IDS)
+        for op_id, op in by_id.items():
+            out_schema = op.get("outputSchema")
+            self.assertIsInstance(out_schema, dict, op_id)
+            assert isinstance(out_schema, dict)
+            if out_schema.get("type") == "object":
+                self.assertIs(out_schema.get("additionalProperties"), False, op_id)
+            elif out_schema.get("type") == "array":
+                items = out_schema.get("items")
+                self.assertIsInstance(items, dict, op_id)
+                assert isinstance(items, dict)
+                self.assertIs(items.get("additionalProperties"), False, op_id)
+
+        err_types = _validation_error_types()
+
+        from testless.analyze.dead_tests import find_dead_tests
+        from testless.analyze.duplicate_tests import find_duplicates
+        from testless.ask import match_intent, operation_catalog
+        from testless.collect.endpoint_inventory import EndpointInfo
+        from testless.collect.fixture_index import FixtureIndex
+        from testless.config import load_config
+        from testless.models.coverage_map import CoverageMap
+        from testless.models.findings import DeadTestFinding, DuplicateFinding
+        from testless.suggest.smoke import render_smoke_test
+
+        # 1. read_testless_operation_catalog
+        cat_schema = by_id["read_testless_operation_catalog"]["outputSchema"]
+        cat_out = operation_catalog()
+        _validate_schema(cat_out, cat_schema)
+        with self.assertRaises(err_types):
+            _validate_schema({**cat_out, "schema": "testless.apifit-catalog/v2"}, cat_schema)
+        with self.assertRaises(err_types):
+            _validate_schema({**cat_out, "extra": True}, cat_schema)
+
+        # 2. match_testless_intent
+        mi_schema = by_id["match_testless_intent"]["outputSchema"]
+        mi_out = json.loads(json.dumps(dataclasses.asdict(match_intent("find duplicates"))))
+        _validate_schema(mi_out, mi_schema)
+        with self.assertRaises(err_types):
+            _validate_schema({**mi_out, "extra": True}, mi_schema)
+
+        # 3. load_testless_config
+        cfg_schema = by_id["load_testless_config"]["outputSchema"]
+        cfg_out = load_config(None).model_dump(mode="json")
+        _validate_schema(cfg_out, cfg_schema)
+        with self.assertRaises(err_types):
+            _validate_schema({**cfg_out, "min_duplicate_score": 1.5}, cfg_schema)
+        with self.assertRaises(err_types):
+            _validate_schema({**cfg_out, "extra": True}, cfg_schema)
+
+        # 4. find_testless_dead_tests
+        dead_schema = by_id["find_testless_dead_tests"]["outputSchema"]
+        _validate_schema(find_dead_tests([], CoverageMap()), dead_schema)
+        dead_sample = DeadTestFinding(node_id="tests/test_a.py::test_x", file="tests/test_a.py").model_dump(
+            mode="json"
+        )
+        _validate_schema([dead_sample], dead_schema)
+        with self.assertRaises(err_types):
+            _validate_schema([{**dead_sample, "unique_lines": -1}], dead_schema)
+        with self.assertRaises(err_types):
+            _validate_schema([{**dead_sample, "extra": True}], dead_schema)
+
+        # 5. find_testless_duplicate_tests
+        dup_schema = by_id["find_testless_duplicate_tests"]["outputSchema"]
+        _validate_schema(find_duplicates([], CoverageMap(), FixtureIndex()), dup_schema)
+        dup_sample = DuplicateFinding(
+            test_a="tests/test_a.py::test_1",
+            test_b="tests/test_a.py::test_2",
+            score=0.95,
+        ).model_dump(mode="json")
+        _validate_schema([dup_sample], dup_schema)
+        with self.assertRaises(err_types):
+            _validate_schema([{**dup_sample, "score": 1.5}], dup_schema)
+        with self.assertRaises(err_types):
+            _validate_schema([{**dup_sample, "extra": True}], dup_schema)
+
+        # 6. render_testless_smoke_test
+        smoke_schema = by_id["render_testless_smoke_test"]["outputSchema"]
+        ep = EndpointInfo(path="/health", method="GET", module="app", handler="health")
+        _validate_schema(render_smoke_test(ep), smoke_schema)
+        with self.assertRaises(err_types):
+            _validate_schema("", smoke_schema)
