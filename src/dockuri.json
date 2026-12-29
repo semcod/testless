@@ -18,6 +18,77 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schema", "operations"],
+        "properties": {
+          "schema": {"const": "testless.apifit-catalog/v1"},
+          "operations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "entity",
+                "operation",
+                "mcpName",
+                "title",
+                "description",
+                "cliArgv",
+                "readOnly",
+                "effects",
+                "requiresConfirmation",
+                "writesOutput",
+                "phrases",
+                "inputSchema",
+                "params"
+              ],
+              "properties": {
+                "id": {"type": "string", "minLength": 1},
+                "entity": {"type": "string", "minLength": 1},
+                "operation": {"type": "string", "minLength": 1},
+                "mcpName": {"type": "string", "minLength": 1},
+                "title": {"type": "string", "minLength": 1},
+                "description": {"type": "string"},
+                "cliArgv": {"type": "array", "items": {"type": "string"}},
+                "readOnly": {"type": "boolean"},
+                "effects": {"type": "array", "items": {"type": "string"}},
+                "requiresConfirmation": {"type": "boolean"},
+                "writesOutput": {"type": "boolean"},
+                "phrases": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["pl", "en"],
+                  "properties": {
+                    "pl": {"type": "array", "items": {"type": "string"}},
+                    "en": {"type": "array", "items": {"type": "string"}}
+                  }
+                },
+                "inputSchema": {"type": "object"},
+                "params": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["name", "flag", "type", "required", "default", "description"],
+                    "properties": {
+                      "name": {"type": "string", "minLength": 1},
+                      "flag": {"type": "string", "minLength": 1},
+                      "type": {"type": "string", "minLength": 1},
+                      "required": {"type": "boolean"},
+                      "default": {},
+                      "description": {"type": "string"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -40,6 +111,57 @@
             "minLength": 1
           }
         }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation_id",
+          "entity",
+          "operation",
+          "mcp_name",
+          "title",
+          "description",
+          "cli_argv",
+          "pl_phrases",
+          "en_phrases",
+          "params",
+          "read_only",
+          "effects",
+          "requires_confirmation",
+          "writes_output"
+        ],
+        "properties": {
+          "operation_id": {"type": "string", "minLength": 1},
+          "entity": {"type": "string", "minLength": 1},
+          "operation": {"type": "string", "minLength": 1},
+          "mcp_name": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "description": {"type": "string"},
+          "cli_argv": {"type": "array", "items": {"type": "string"}},
+          "pl_phrases": {"type": "array", "items": {"type": "string"}},
+          "en_phrases": {"type": "array", "items": {"type": "string"}},
+          "params": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "flag", "param_type", "description", "required", "default"],
+              "properties": {
+                "name": {"type": "string", "minLength": 1},
+                "flag": {"type": "string", "minLength": 1},
+                "param_type": {"type": "string", "minLength": 1},
+                "description": {"type": "string"},
+                "required": {"type": "boolean"},
+                "default": {}
+              }
+            }
+          },
+          "read_only": {"type": "boolean"},
+          "effects": {"type": "array", "items": {"type": "string"}},
+          "requires_confirmation": {"type": "boolean"},
+          "writes_output": {"type": "boolean"}
+        }
       }
     },
     {
@@ -60,6 +182,28 @@
               "null"
             ]
           }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "packages",
+          "test_dirs",
+          "min_duplicate_score",
+          "min_coverage_overlap",
+          "planfiles_dir",
+          "coverage_dir",
+          "pytest_args"
+        ],
+        "properties": {
+          "packages": {"type": "array", "items": {"type": "string"}},
+          "test_dirs": {"type": "array", "items": {"type": "string"}},
+          "min_duplicate_score": {"type": "number", "minimum": 0, "maximum": 1},
+          "min_coverage_overlap": {"type": "number", "minimum": 0, "maximum": 1},
+          "planfiles_dir": {"type": "string", "minLength": 1},
+          "coverage_dir": {"type": "string", "minLength": 1},
+          "pytest_args": {"type": "array", "items": {"type": "string"}}
         }
       }
     },
@@ -88,6 +232,21 @@
           "min_unique_lines": {
             "type": "integer",
             "minimum": 1
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["node_id", "file", "unique_lines", "total_lines", "reason"],
+          "properties": {
+            "node_id": {"type": "string", "minLength": 1},
+            "file": {"type": "string", "minLength": 1},
+            "unique_lines": {"type": "integer", "minimum": 0},
+            "total_lines": {"type": "integer", "minimum": 0},
+            "reason": {"type": "string", "minLength": 1}
           }
         }
       }
@@ -124,6 +283,33 @@
             "maximum": 1
           }
         }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "test_a",
+            "test_b",
+            "score",
+            "coverage_overlap",
+            "ast_similarity",
+            "fixture_overlap",
+            "name_similarity",
+            "recommendation"
+          ],
+          "properties": {
+            "test_a": {"type": "string", "minLength": 1},
+            "test_b": {"type": "string", "minLength": 1},
+            "score": {"type": "number", "minimum": 0, "maximum": 1},
+            "coverage_overlap": {"type": "number", "minimum": 0, "maximum": 1},
+            "ast_similarity": {"type": "number", "minimum": 0, "maximum": 1},
+            "fixture_overlap": {"type": "number", "minimum": 0, "maximum": 1},
+            "name_similarity": {"type": "number", "minimum": 0, "maximum": 1},
+            "recommendation": {"type": "string", "minLength": 1}
+          }
+        }
       }
     },
     {
@@ -145,6 +331,10 @@
             "type": "object"
           }
         }
+      },
+      "outputSchema": {
+        "type": "string",
+        "minLength": 1
       }
     }
   ]
